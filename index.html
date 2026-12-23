@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Map 2027 - Plan Before You Spend</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:90px}
+.top{background:#16a34a;color:#fff;padding:22px 18px 28px;border-radius:0 0 24px 24px}
+.top small{opacity:.9;letter-spacing:1px;font-size:11px}
+.top h1{margin:4px 0;font-size:24px}
+.top p{margin:0;opacity:.9;font-size:13px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.center{text-align:center}
+.circle{width:130px;height:130px;border-radius:50%;border:10px solid #dcfce7;border-top-color:#16a34a;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:10px auto}
+.circle b{font-size:20px}
+.circle span{font-size:11px;color:#64748b}
+.bar{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:#16a34a}
+.row{display:flex;gap:10px}
+.mini{flex:1;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px}
+.mini small{color:#64748b;font-size:11px}
+.mini b{display:block;font-size:16px;margin-top:4px}
+.env{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f1f5f9}
+.env b{font-size:14px}
+.env small{color:#64748b}
+.pill{padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.green{background:#dcfce7;color:#15803d}.yellow{background:#fef9c3;color:#a16207}.red{background:#fee2e2;color:#dc2626}
+input,select{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font-size:15px}
+button{border:0;border-radius:12px;padding:14px;font-weight:bold;cursor:pointer}
+.btn-green{background:#16a34a;color:#fff;width:100%;font-size:16px}
+.btn-white{background:#e2e8f0;color:#0f172a;width:100%;margin-top:8px}
+.btn-small{background:#16a34a;color:#fff;padding:8px 12px;font-size:12px}
+.goal{border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin:8px 0}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #e2e8f0}
+.nav button{background:none;color:#94a3b8;font-size:11px;padding:4px}
+.nav button.on{color:#16a34a}
+.page{padding:0 2px}
+h2{font-size:20px;margin:16px 14px 4px}
+label{font-size:12px;color:#64748b;font-weight:bold}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="p-home">
+<div class="top"><small>BUDGET MAP • JANUARY 2027</small><h1>Plan it before<br>you spend it.</h1><p>Hello, Welcome to 2027 👋</p></div>
+
+<div class="card center">
+<small style="color:#64748b;letter-spacing:1px">MONEY LEFT TO SPEND THIS MONTH</small>
+<div class="circle"><b id="leftAmt">0</b><span id="leftPct">0% left</span></div>
+<b id="incomeLabel" style="font-size:14px">Monthly Income: 0 SSP</b>
+<div class="bar"><i id="usedBar" style="width:0%"></i></div>
+<p id="speedMsg" style="font-size:13px;color:#64748b;margin:0">Set your income to start planning.</p>
+</div>
+
+<div class="row" style="padding:0 14px">
+<div class="mini"><small>🟢 Total Income</small><b id="vInc">0</b></div>
+<div class="mini"><small>🔴 Total Spent</small><b id="vSpent">0</b></div>
+<div class="mini"><small>💰 Saved</small><b id="vSaved">0</b></div>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>Your Envelopes</b><button class="btn-small" onclick="go('envelopes')">View All →</button></div>
+<div id="homeEnvs"></div>
+</div>
+
+<div class="card">
+<b>⚡ Quick Add Expense</b>
+<select id="qEnv"></select>
+<input id="qDesc" placeholder="What did you buy? e.g. Bread">
+<input id="qAmt" type="number" placeholder="Amount SSP">
+<button class="btn-green" onclick="quickAdd()">+ Add Expense</button>
+</div>
+</div>
+
+<!-- ENVELOPES -->
+<div id="p-envelopes" class="page" style="display:none">
+<h2>✉️ Envelopes</h2>
+<div class="card"><label>Create New Envelope</label><input id="newEnvName" placeholder="e.g. Food, Transport"><input id="newEnvAmt" type="number" placeholder="Budget Amount SSP"><button class="btn-green" onclick="addEnvelope()">+ Create Envelope</button></div>
+<div class="card"><b>All Envelopes</b><div id="allEnvs"></div><button class="btn-white" onclick="resetEnvelopes()">Reset Envelopes to Default</button></div>
+</div>
+
+<!-- PLAN -->
+<div id="p-plan" class="page" style="display:none">
+<h2>📊 Monthly Plan - 50 / 30 / 20</h2>
+<div class="card">
+<label>Monthly Income (SSP)</label><input id="incomeInput" type="number" placeholder="e.g. 120000">
+<label>Needs %</label><input id="needsPct" type="number" value="50">
+<label>Wants %</label><input id="wantsPct" type="number" value="30">
+<label>Future / Savings %</label><input id="futurePct" type="number" value="20">
+<button class="btn-green" onclick="savePlan()">Save My Plan</button>
+<p id="planResult" style="font-size:14px;line-height:1.6"></p>
+</div>
+<div class="card"><b>🧾 Bills - Pay on Time</b>
+<input id="billName" placeholder="e.g. Rent, School Fees"><input id="billAmt" type="number" placeholder="Amount"><input id="billDate" type="date"><button class="btn-green" onclick="addBill()">+ Add Bill</button>
+<div id="billList" style="margin-top:10px"></div></div>
+</div>
+
+<!-- GOALS -->
+<div id="p-goals" class="page" style="display:none">
+<h2>🎯 2027 Goals</h2>
+<div class="card"><label>Goal Name</label><input id="goalName" placeholder="e.g. Buy Plot"><label>Target Amount SSP</label><input id="goalTarget" type="number" placeholder="e.g. 600000"><label>Already Saved SSP</label><input id="goalSaved" type="number" placeholder="e.g. 50000"><button class="btn-green" onclick="addGoal()">+ Add Goal</button></div>
+<div class="card"><b>Your Goals</b><div id="goalList"></div></div>
+<div class="card" style="background:#f0fdf4"><b>💡 2027 Tip</b><p style="font-size:13px;line-height:1.6;color:#475569;margin:6px 0 0">Save a little every week. Small money every week becomes big money in December. Don't wait for big salary, start with what you have.</p></div>
+</div>
+
+<div class="nav">
+<button class="on" id="n-home" onclick="go('home')">🏠<br>Home</button>
+<button id="n-envelopes" onclick="go('envelopes')">✉️<br>Envelopes</button>
+<button id="n-plan" onclick="go('plan')">📊<br>Plan</button>
+<button id="n-goals" onclick="go('goals')">🎯<br>Goals</button>
+</div>
+
+<script>
+let S = {income:0, needs:50, wants:30, future:20, envs:[{name:'Food',budget:30000,spent:0},{name:'Transport',budget:10000,spent:0},{name:'Rent',budget:40000,spent:0},{name:'Airtime / Data',budget:5000,spent:0},{name:'Giving / Church',budget:5000,spent:0},{name:'Emergency',budget:10000,spent:0}], bills:[], goals:[]};
+try{let d=JSON.parse(localStorage.getItem('budgetmap2027')||'null'); if(d) S=d;}catch(e){}
+function save(){localStorage.setItem('budgetmap2027',JSON.stringify(S)); render();}
+function go(p){['home','envelopes','plan','goals'].forEach(x=>document.getElementById('p-'+x).style.display=x===p?'block':'none'); document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on')); document.getElementById('n-'+p).classList.add('on'); window.scrollTo(0,0);}
+function fmt(n){return Number(n||0).toLocaleString()+' SSP';}
+function totalSpent(){return S.envs.reduce((a,e)=>a+Number(e.spent||0),0);}
+function savePlan(){S.income=Number(document.getElementById('incomeInput').value)||0; S.needs=Number(document.getElementById('needsPct').value)||50; S.wants=Number(document.getElementById('wantsPct').value)||30; S.future=Number(document.getElementById('futurePct').value)||20; save(); alert('Plan saved!');}
+function addEnvelope(){let n=document.getElementById('newEnvName').value.trim(); let a=Number(document.getElementById('newEnvAmt').value); if(!n||!a) return alert('Enter name and amount'); S.envs.push({name:n,budget:a,spent:0}); document.getElementById('newEnvName').value=''; document.getElementById('newEnvAmt').value=''; save();}
+function resetEnvelopes(){if(!confirm('Reset to default envelopes?'))return; S.envs=[{name:'Food',budget:30000,spent:0},{name:'Transport',budget:10000,spent:0},{name:'Rent',budget:40000,spent:0},{name:'Airtime / Data',budget:5000,spent:0},{name:'Giving / Church',budget:5000,spent:0},{name:'Emergency',budget:10000,spent:0}]; save();}
+function quickAdd(){let idx=document.getElementById('qEnv').value; let amt=Number(document.getElementById('qAmt').value); let desc=document.getElementById('qDesc').value||'Expense'; if(!amt) return alert('Enter amount'); S.envs[idx].spent+=amt; document.getElementById('qAmt').value=''; document.getElementById('qDesc').value=''; save(); alert(desc+' added to '+S.envs[idx].name);}
+function addBill(){let n=document.getElementById('billName').value; let a=Number(document.getElementById('billAmt').value); let d=document.getElementById('billDate').value; if(!n||!a) return alert('Enter bill name and amount'); S.bills.push({name:n,amt:a,date:d,paid:false}); save();}
+function addGoal(){let n=document.getElementById('goalName').value; let t=Number(document.getElementById('goalTarget').value); let s=Number(document.getElementById('goalSaved').value)||0; if(!n||!t) return alert('Enter goal and target'); S.goals.push({name:n,target:t,saved:s}); save();}
+function render(){
+let spent=totalSpent(); let left=S.income-spent; if(S.income===0) left=0;
+document.getElementById('leftAmt').textContent=fmt(Math.max(0,left));
+document.getElementById('incomeLabel').textContent='Monthly Income: '+fmt(S.income);
+let pct=S.income?Math.round(left/S.income*100):0; document.getElementById('leftPct').textContent=pct+'% left';
+document.getElementById('usedBar').style.width=(S.income?Math.min(100,Math.round(spent/S.income*100)):0)+'%';
+document.getElementById('vInc').textContent=fmt(S.income);
+document.getElementById('vSpent').textContent=fmt(spent);
+document.getElementById('vSaved').textContent=fmt(S.income*S.future/100);
+document.getElementById('speedMsg').textContent=S.income===0?'Set your income to start planning.':(spent>S.income?'⚠️ You overspent! Stop spending this month.':(spent>S.income*0.7?'⚠️ Slow down! You used over 70% already.':'✅ Good pace! You are on track.'));
+document.getElementById('incomeInput').value=S.income||''; document.getElementById('needsPct').value=S.needs; document.getElementById('wantsPct').value=S.wants; document.getElementById('futurePct').value=S.future;
+document.getElementById('planResult').innerHTML=S.income?`<b>Your Split:</b><br>Needs (${S.needs}%): <b>${fmt(S.income*S.needs/100)}</b><br>Wants (${S.wants}%): <b>${fmt(S.income*S.wants/100)}</b><br>Future (${S.future}%): <b>${fmt(S.income*S.future/100)}</b>`:'';
+let envHTML=S.envs.map((e,i)=>{let leftE=e.budget-e.spent; let p=e.budget?Math.round(e.spent/e.budget*100):0; let cls=p>=100?'red':p>=70?'yellow':'green'; let txt=p>=100?'EMPTY':p>=70?'LOW': 'OK'; return `<div class="env"><div><b>${e.name}</b><br><small>${fmt(e.spent)} spent of ${fmt(e.budget)} • ${p}%</small><div class="bar" style="width:180px"><i style="width:${Math.min(100,p)}%;background:${p>=100?'#dc2626':p>=70?'#eab308':'#16a34a'}"></i></div></div><div style="text-align:right"><span class="pill ${cls}">${txt}</span><br><small>${fmt(leftE)} left</small><br><button class="btn-small" style="margin-top:6px" onclick="S.envs[${i}].spent=0;save()">Reset</button></div></div>`}).join('');
+document.getElementById('homeEnvs').innerHTML=envHTML||'No envelopes';
+document.getElementById('allEnvs').innerHTML=envHTML||'No envelopes';
+document.getElementById('qEnv').innerHTML=S.envs.map((e,i)=>`<option value="${i}">${e.name}</option>`).join('');
+document.getElementById('billList').innerHTML=S.bills.length?S.bills.map((b,i)=>`<div class="env"><div><b>${b.name}</b><br><small>${fmt(b.amt)} • Due: ${b.date||'No date'}</small></div><button class="btn-small" style="background:${b.paid?'#94a3b8':'#16a34a'}" onclick="S.bills[${i}].paid=!S.bills[${i}].paid;save()">${b.paid?'Paid ✅':'Mark Paid'}</button></div>`).join(''):'No bills yet. Add Rent, School Fees...';
+document.getElementById('goalList').innerHTML=S.goals.length?S.goals.map((g,i)=>{let remain=g.target-g.saved; let weekly=Math.ceil(remain/52); let monthly=Math.ceil(remain/12); let p=Math.round(g.saved/g.target*100); return `<div class="goal"><b>${g.name}</b><br><small>${fmt(g.saved)} saved of ${fmt(g.target)} • ${p}%</small><div class="bar"><i style="width:${p}%"></i></div><small>Need <b>${fmt(monthly)}/month</b> or <b>${fmt(weekly)}/week</b> to reach by Dec 2027</small><br><button class="btn-small" style="margin-top:8px" onclick="let a=Number(prompt('Add savings to this goal?')); if(a){S.goals[${i}].saved+=a;save();}">+ Add Savings</button></div>`}).join(''):'No goals yet. Add your 2027 dream!';
+}
+render();
+</script>
+</body>
+</html>
