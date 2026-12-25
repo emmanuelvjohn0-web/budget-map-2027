@@ -1,4 +1,4 @@
-const CACHE_NAME = 'budget-map-2027-v1';
+const CACHE_NAME = 'budget-map-2027-v2';
 const FILES_TO_CACHE = [
   './',
   './index.html',
